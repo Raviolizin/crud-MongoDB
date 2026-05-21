@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRUD Usuários</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial;
+    }
+
+    body{
+      background:#121212;
+      color:white;
+      padding:40px;
+    }
+
+    h1{
+      margin-bottom:20px;
+    }
+
+    .container{
+      max-width:700px;
+      margin:auto;
+    }
+
+    form{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-bottom:30px;
+    }
+
+    input{
+      padding:12px;
+      border:none;
+      border-radius:8px;
+      outline:none;
+    }
+
+    button{
+      padding:12px;
+      border:none;
+      border-radius:8px;
+      background:#4f46e5;
+      color:white;
+      cursor:pointer;
+      font-size:16px;
+    }
+
+    button:hover{
+      opacity:0.9;
+    }
+
+    .usuario{
+      background:#1e1e1e;
+      padding:15px;
+      border-radius:10px;
+      margin-bottom:15px;
+    }
+
+    .usuario button{
+      background:red;
+      margin-top:10px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <h1>CRUD de Usuários 😎</h1>
+
+    <form id="formulario">
+
+      <input type="text" id="nome" placeholder="Nome">
+
+      <input type="email" id="email" placeholder="Email">
+
+      <input type="number" id="idade" placeholder="Idade">
+
+      <button type="submit">
+        Cadastrar
+      </button>
+
+    </form>
+
+    <div id="usuarios"></div>
+
+  </div>
+
+  <script>
+
+    const API = 'http://localhost:3000/usuarios'
+
+    const formulario = document.getElementById('formulario')
+
+    const usuariosDiv = document.getElementById('usuarios')
+
+
+
+    // LISTAR USUÁRIOS
+    async function carregarUsuarios(){
+
+      const resposta = await fetch(API)
+
+      const usuarios = await resposta.json()
+
+      usuariosDiv.innerHTML = ''
+
+      usuarios.forEach(usuario => {
+
+        usuariosDiv.innerHTML += `
+        
+          <div class="usuario">
+
+            <h3>${usuario.nome}</h3>
+
+            <p>Email: ${usuario.email}</p>
+
+            <p>Idade: ${usuario.idade}</p>
+
+            <button onclick="deletarUsuario('${usuario._id}')">
+              Deletar
+            </button>
+
+          </div>
+
+        `
+      })
+
+    }
+
+
+
+    // CRIAR USUÁRIO
+    formulario.addEventListener('submit', async (e) => {
+
+      e.preventDefault()
+
+      const nome = document.getElementById('nome').value
+
+      const email = document.getElementById('email').value
+
+      const idade = document.getElementById('idade').value
+
+      await fetch(API, {
+
+        method:'POST',
+
+        headers:{
+          'Content-Type':'application/json'
+        },
+
+        body:JSON.stringify({
+          nome,
+          email,
+          idade
+        })
+
+      })
+
+      formulario.reset()
+
+      carregarUsuarios()
+
+    })
+
+
+
+    // DELETAR
+    async function deletarUsuario(id){
+
+      await fetch(`${API}/${id}`, {
+
+        method:'DELETE'
+
+      })
+
+      carregarUsuarios()
+
+    }
+
+
+
+    carregarUsuarios()
+
+  </script>
+
+</body>
+</html>
